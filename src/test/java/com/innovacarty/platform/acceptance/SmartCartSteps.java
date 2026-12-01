@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 /**
- * Steps of the Sprint 2 features. They call the API like its three clients do: the ESP32 of the
+ * Steps of the Sprint 2 and Sprint 3 features. They call the API like its three clients do: the ESP32 of the
  * cart (X-Device-Key), the shopper app (JWT of a SHOPPER) and the Web Console (JWT of an ADMIN).
  */
 public class SmartCartSteps {
@@ -205,6 +205,22 @@ public class SmartCartSteps {
         MockHttpServletResponse alerts = call(get("/api/v1/alerts").param("cartId", cartId).param("status", "OPEN")
                 .header("Authorization", "Bearer " + adminToken()));
         List<String> types = JsonPath.read(alerts.getContentAsString(), "$[*].type");
+        assertThat(types).contains(type);
+    }
+
+    @Then("no hay una alerta {string} abierta para el carrito")
+    public void thereIsNoOpenAlert(String type) throws Exception {
+        MockHttpServletResponse alerts = call(get("/api/v1/alerts").param("cartId", cartId).param("status", "OPEN")
+                .header("Authorization", "Bearer " + adminToken()));
+        List<String> types = JsonPath.read(alerts.getContentAsString(), "$[*].type");
+        assertThat(types).doesNotContain(type);
+    }
+
+    @Then("el historial del carrito registra un evento {string}")
+    public void theCartHistoryHas(String type) throws Exception {
+        MockHttpServletResponse history = call(get("/api/v1/cart-events").param("cartId", cartId)
+                .header("Authorization", "Bearer " + adminToken()));
+        List<String> types = JsonPath.read(history.getContentAsString(), "$[*].type");
         assertThat(types).contains(type);
     }
 
